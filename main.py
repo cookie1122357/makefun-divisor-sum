@@ -17,7 +17,7 @@ def is_prime(n):
         s += 1
     for a in BASES:
         a %= n
-        if a == 0:
+        if not a:
             continue
         x = pow(a, d, n)
         if x == 1 or x == n - 1:
@@ -46,7 +46,7 @@ def rho(n):
                 ys = y
                 for _ in range(min(128, r - k)):
                     y = (y * y + c) % n
-                    q = q * abs(x - y) % n
+                    q = q * (x - y) % n
                 g = gcd(q, n)
                 k += 128
             r *= 2
@@ -54,7 +54,7 @@ def rho(n):
             g = 1
             while g == 1:
                 ys = (ys * ys + c) % n
-                g = gcd(abs(x - ys), n)
+                g = gcd(x - ys, n)
         if g != n:
             return g
         c += 1
@@ -72,8 +72,7 @@ def factor(n, out):
 
 
 def sigma(x):
-    fac = {}
-    n = x
+    fac, n = {}, x
     for p in SMALL:
         if p * p > n:
             break
@@ -88,16 +87,11 @@ def sigma(x):
     return s
 
 
-def main():
-    idir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
-    odir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    name = [f for f in os.listdir(idir) if f.endswith(".in")][0]
-    with open(os.path.join(idir, name)) as f:
-        nums = [int(t) for t in f.read().split()]
-    out = "\n".join(str(sigma(x)) for x in nums[1:1 + nums[0]])
-    os.makedirs(odir, exist_ok=True)
-    with open(os.path.join(odir, name[:-3] + ".out"), "w") as f:
-        f.write(out + "\n")
-
-
-main()
+idir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+odir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+name = [f for f in os.listdir(idir) if f.endswith(".in")][0]
+with open(os.path.join(idir, name)) as f:
+    nums = [int(t) for t in f.read().split()]
+os.makedirs(odir, exist_ok=True)
+with open(os.path.join(odir, name[:-3] + ".out"), "w") as f:
+    f.write("\n".join(str(sigma(x)) for x in nums[1:1 + nums[0]]) + "\n")
